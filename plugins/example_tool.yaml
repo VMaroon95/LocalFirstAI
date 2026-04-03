@@ -1,0 +1,100 @@
+# Example tool plugin for LocalFirst AI
+# This demonstrates how to define custom tools using YAML
+
+name: "custom_grep"
+description: "Search for patterns in files using grep"
+version: "1.0.0"
+author: "LocalFirst AI Team"
+
+# Tool definition
+tool:
+  name: "custom_grep"
+  description: "Search for text patterns in files"
+  
+  # Parameters that the tool accepts
+  parameters:
+    - name: "pattern"
+      type: "string"
+      description: "Regular expression pattern to search for"
+      required: true
+    
+    - name: "file_path"
+      type: "string"
+      description: "Path to the file to search in"
+      required: true
+    
+    - name: "case_sensitive"
+      type: "boolean"
+      description: "Whether the search should be case sensitive"
+      required: false
+      default: false
+    
+    - name: "line_numbers"
+      type: "boolean"
+      description: "Include line numbers in output"
+      required: false
+      default: true
+  
+  # Tool implementation
+  implementation:
+    type: "shell_command"
+    
+    # Command template using parameter substitution
+    command: |
+      grep {% if not case_sensitive %}-i{% endif %} 
+           {% if line_numbers %}-n{% endif %} 
+           "{{ pattern }}" "{{ file_path }}"
+    
+    # Expected return format
+    output_format: "text"
+    
+    # Security restrictions
+    security:
+      allowed_paths:
+        - "/home/*"
+        - "/tmp/*"
+        - "~/*"
+      
+      blocked_patterns:
+        - "/etc/passwd"
+        - "/etc/shadow"
+        - "*.key"
+        - "*.pem"
+
+# Tool metadata
+metadata:
+  category: "file_operations"
+  tags: ["search", "text", "grep", "files"]
+  
+  # Example usage
+  examples:
+    - description: "Search for 'TODO' in a Python file"
+      parameters:
+        pattern: "TODO"
+        file_path: "main.py"
+        case_sensitive: false
+        line_numbers: true
+    
+    - description: "Case-sensitive search for function definitions"
+      parameters:
+        pattern: "^def "
+        file_path: "script.py"
+        case_sensitive: true
+        line_numbers: true
+
+# Plugin configuration
+config:
+  # Whether this plugin is enabled by default
+  enabled: false
+  
+  # Priority (higher numbers load first)
+  priority: 10
+  
+  # Dependencies
+  dependencies:
+    - "grep"  # System command that must be available
+  
+  # Permissions required
+  permissions:
+    - "file_read"
+    - "shell_exec"
